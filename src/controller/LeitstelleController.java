@@ -1,5 +1,12 @@
 package controller;
 
-public class LeitstelleController
+import model.Einsatz;
+
+public class LeitstelleController implements EinsatzListener
 {
+	@Override
+	public void einsatzBeenden(Einsatz einsatz)
+	{
+
+	}
 }
