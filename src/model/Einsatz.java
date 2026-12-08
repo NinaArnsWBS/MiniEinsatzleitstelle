@@ -12,7 +12,7 @@ public class Einsatz
 	private EinsatzStatus status;
 	private final LocalDateTime startzeit;
 	private LocalDateTime endzeit;
-	private final List<Fahrzeug> fahrzeuge = new ArrayList<>();
+	private final List<Fahrzeug> fahrzeuge = new ArrayList<>(); // Im Multi-User-Betrieb (das heißt, mehrere Programme laufen parallel auf derselben Datenbank) würden wir hier eher IDs anstatt Objekte speichern, da es dann einfacher ist, die Daten aktuell zu halten.
 
 	public Einsatz(int einsatzId, String stichwort, String einsatzort, EinsatzStatus status, LocalDateTime startzeit)
 	{

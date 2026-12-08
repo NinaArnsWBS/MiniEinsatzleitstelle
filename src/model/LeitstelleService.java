@@ -2,8 +2,8 @@ package model;
 
 import com.mysql.cj.jdbc.MysqlDataSource;
 
-import java.sql.Connection;
-import java.sql.SQLException;
+import java.sql.*;
+import java.util.ArrayList;
 import java.util.List;
 
 public class LeitstelleService
@@ -23,9 +23,30 @@ public class LeitstelleService
         return dataSource.getConnection();
     }
 
-	public List<Fahrzeug> selectFahrzeuge()
+	public List<Fahrzeug> selectFahrzeuge() throws SQLException
 	{
-		return null;
+		List<Fahrzeug> fahrzeuge = new ArrayList<>();
+
+		try (Connection connection = getConnection();
+			 Statement statement = connection.createStatement())
+		{
+			ResultSet resultSet = statement.executeQuery("SELECT * FROM Fahrzeug");
+
+			while (resultSet.next())
+			{
+				int fahrzeugId = resultSet.getInt("FahrzeugId");
+				String funkrufname = resultSet.getString("Funkrufname");
+				String fahrzeugTypString = resultSet.getString("Fahrzeugtyp");
+				FahrzeugTyp fahrzeugTyp = FahrzeugTyp.valueOf(fahrzeugTypString);
+				String statusString = resultSet.getString("Status");
+				FahrzeugStatus status = FahrzeugStatus.valueOf(statusString);
+
+				Fahrzeug f = new Fahrzeug(fahrzeugId, funkrufname, fahrzeugTyp, status);
+				fahrzeuge.add(f);
+			}
+		}
+
+		return fahrzeuge;
 	}
 
 	public List<Einsatz> selectEinsätze()
@@ -38,12 +59,30 @@ public class LeitstelleService
 
 	}
 
-	public void updateFahrzeug(Fahrzeug fahrzeug)
+	public void updateFahrzeug(Fahrzeug fahrzeug) throws SQLException
+	{
+		String sql = """
+		UPDATE Fahrzeug
+		SET Status = ?
+		WHERE FahrzeugID = ?
+		""";
+
+		try (Connection connection = getConnection();
+			 PreparedStatement statement = connection.prepareStatement(sql))
+		{
+			statement.setString(1, fahrzeug.getStatus().name());
+			statement.setInt(2, fahrzeug.getFahrzeugId());
+
+			statement.executeUpdate();
+		}
+	}
+
+	public void updateEinsatz(Einsatz einsatz)
 	{
 
 	}
 
-	public void updateEinsatz(Einsatz einsatz)
+	public void insertFahrzeugzuweisung(Einsatz einsatz, Fahrzeug fahrzeug)
 	{
 
 	}
