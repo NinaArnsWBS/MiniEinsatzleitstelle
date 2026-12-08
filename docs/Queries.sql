@@ -12,7 +12,8 @@ CREATE TABLE Fahrzeug (
 
 INSERT INTO Fahrzeug (FahrzeugID, Funkrufname, Fahrzeugtyp, Status) VALUES 
 (1, 'RTW-1', 'RTW', 'VERFÜGBAR'),
-(2, 'NEF-1', 'NEF', 'VERFÜGBAR');
+(2, 'NEF-1', 'NEF', 'VERFÜGBAR'),
+(3, 'LF-1', 'LF', 'VERFÜGBAR');
 
 SELECT * FROM Fahrzeug;
 

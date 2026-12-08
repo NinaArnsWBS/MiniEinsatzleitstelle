@@ -3,8 +3,9 @@ package model;
 import com.mysql.cj.jdbc.MysqlDataSource;
 
 import java.sql.*;
-import java.util.ArrayList;
-import java.util.List;
+import java.time.LocalDateTime;
+import java.util.HashMap;
+import java.util.Map;
 
 public class LeitstelleService
 {
@@ -23,9 +24,9 @@ public class LeitstelleService
         return dataSource.getConnection();
     }
 
-	public List<Fahrzeug> selectFahrzeuge() throws SQLException
+	public Map<Integer, Fahrzeug> selectFahrzeuge() throws SQLException
 	{
-		List<Fahrzeug> fahrzeuge = new ArrayList<>();
+		Map<Integer, Fahrzeug> fahrzeuge = new HashMap<>();
 
 		try (Connection connection = getConnection();
 			 Statement statement = connection.createStatement())
@@ -42,21 +43,82 @@ public class LeitstelleService
 				FahrzeugStatus status = FahrzeugStatus.valueOf(statusString);
 
 				Fahrzeug f = new Fahrzeug(fahrzeugId, funkrufname, fahrzeugTyp, status);
-				fahrzeuge.add(f);
+				fahrzeuge.put(fahrzeugId, f);
 			}
 		}
 
 		return fahrzeuge;
 	}
 
-	public List<Einsatz> selectEinsätze()
+	public Map<Integer, Einsatz> selectEinsätze() throws SQLException
 	{
-		return null;
+		Map<Integer, Einsatz> einsätze = new HashMap<>();
+
+		try (Connection connection = getConnection();
+			 Statement statement = connection.createStatement())
+		{
+			ResultSet resultSet = statement.executeQuery("SELECT * FROM Einsatz");
+
+			while (resultSet.next())
+			{
+				int einsatzId = resultSet.getInt("EinsatzID");
+				String stichwort = resultSet.getString("Stichwort");
+				String einsatzort = resultSet.getString("Einsatzort");
+				EinsatzStatus status = EinsatzStatus.valueOf(resultSet.getString("Status"));
+				LocalDateTime startzeit = resultSet.getObject("Startzeit", LocalDateTime.class);
+				LocalDateTime endzeit = resultSet.getObject("Endzeit", LocalDateTime.class);
+
+				Einsatz e = new Einsatz(einsatzId, stichwort, einsatzort, status, startzeit);
+				e.setEndzeit(endzeit);
+
+				einsätze.put(einsatzId, e);
+			}
+		}
+
+		return einsätze;
 	}
 
-	public void insertEinsatz(Einsatz einsatz)
+	public void selectFahrzeugzuweisungen(Map<Integer, Einsatz> einsätze, Map<Integer, Fahrzeug> fahrzeuge)
+	throws SQLException
 	{
+		String sql = "SELECT * FROM Fahrzeugzuweisung";
 
+		try (Connection connection = getConnection();
+			 Statement statement = connection.createStatement())
+		{
+			ResultSet resultSet = statement.executeQuery(sql);
+
+			while (resultSet.next())
+			{
+				int einsatzId = resultSet.getInt("EinsatzID");
+				int fahrzeugId = resultSet.getInt("FahrzeugID");
+
+				Einsatz e = einsätze.get(einsatzId);
+				Fahrzeug f = fahrzeuge.get(fahrzeugId);
+
+				e.addFahrzeug(f);
+			}
+		}
+	}
+
+	public void insertEinsatz(Einsatz einsatz) throws SQLException
+	{
+		String sql = """
+		INSERT INTO Einsatz (EinsatzID, Stichwort, Einsatzort, Status, Startzeit)
+		VALUES (?,?,?,?,?)
+		""";
+
+		try (Connection connection = getConnection();
+			 PreparedStatement statement = connection.prepareStatement(sql))
+		{
+			statement.setInt(1, einsatz.getEinsatzId());
+			statement.setString(2, einsatz.getStichwort());
+			statement.setString(3, einsatz.getEinsatzort());
+			statement.setString(4, einsatz.getStatus().name());
+			statement.setObject(5, einsatz.getStartzeit());
+
+			statement.executeUpdate();
+		}
 	}
 
 	public void updateFahrzeug(Fahrzeug fahrzeug) throws SQLException
@@ -77,13 +139,37 @@ public class LeitstelleService
 		}
 	}
 
-	public void updateEinsatz(Einsatz einsatz)
+	public void updateEinsatz(Einsatz einsatz) throws SQLException
 	{
+		String sql = """
+		UPDATE Einsatz
+		SET Status = ?,
+		Endzeit = ?
+		WHERE EinsatzID = ?
+		""";
 
+		try (Connection connection = getConnection();
+			 PreparedStatement statement = connection.prepareStatement(sql))
+		{
+			statement.setString(1, einsatz.getStatus().name());
+			statement.setObject(2, einsatz.getEndzeit());
+			statement.setInt(3, einsatz.getEinsatzId());
+
+			statement.executeUpdate();
+		}
 	}
 
-	public void insertFahrzeugzuweisung(Einsatz einsatz, Fahrzeug fahrzeug)
+	public void insertFahrzeugzuweisung(Einsatz einsatz, Fahrzeug fahrzeug) throws SQLException
 	{
+		String sql = "INSERT INTO Fahrzeugzuweisung(EinsatzID, FahrzeugID) VALUES (?,?)";
 
+		try (Connection connection = getConnection();
+			 PreparedStatement statement = connection.prepareStatement(sql))
+		{
+			statement.setInt(1, einsatz.getEinsatzId());
+			statement.setInt(2, fahrzeug.getFahrzeugId());
+
+			statement.executeUpdate();
+		}
 	}
 }

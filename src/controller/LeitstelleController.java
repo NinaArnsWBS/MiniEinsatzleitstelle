@@ -4,6 +4,7 @@ import model.*;
 
 import java.sql.SQLException;
 import java.time.LocalDateTime;
+import java.util.Map;
 
 public class LeitstelleController implements EinsatzListener
 {
@@ -17,13 +18,33 @@ public class LeitstelleController implements EinsatzListener
 	}
 
 	@Override
-	public void einsatzBeenden(Einsatz einsatz)
+	public void einsatzBeenden(Einsatz einsatz) throws SQLException
 	{
 		einsatz.setStatus(EinsatzStatus.ABGESCHLOSSEN);
 		einsatz.setEndzeit(LocalDateTime.now());
+		service.updateEinsatz(einsatz);
 
 		for (Fahrzeug f : einsatz.getFahrzeuge())
+		{
 			f.setStatus(FahrzeugStatus.VERFÜGBAR);
+			service.updateFahrzeug(f);
+		}
+	}
+
+	public Map<Integer, Einsatz> ladeEinsätze() throws SQLException
+	{
+		return service.selectEinsätze();
+	}
+
+	public Map<Integer, Fahrzeug> ladeFahrzeuge() throws SQLException
+	{
+		return service.selectFahrzeuge();
+	}
+
+	public void ladeFahrzeugzuweisungen(Map<Integer, Einsatz> einsätze,
+										Map<Integer, Fahrzeug> fahrzeuge) throws SQLException
+	{
+		service.selectFahrzeugzuweisungen(einsätze, fahrzeuge);
 	}
 
 	public void onEinsatzAnlegenClick()
@@ -67,9 +88,9 @@ public class LeitstelleController implements EinsatzListener
 			throw new IllegalArgumentException("Fahrzeug nicht verfügbar!");
 
 		einsatz.addFahrzeug(fahrzeug);
+		fahrzeug.setStatus(FahrzeugStatus.IM_EINSATZ);
 		service.insertFahrzeugzuweisung(einsatz, fahrzeug);
 
-		fahrzeug.setStatus(FahrzeugStatus.IM_EINSATZ);
 		service.updateFahrzeug(fahrzeug);
 
 		if (einsatz.getStatus() == EinsatzStatus.OFFEN)
