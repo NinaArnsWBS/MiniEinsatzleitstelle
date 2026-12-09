@@ -172,4 +172,19 @@ public class LeitstelleService
 			statement.executeUpdate();
 		}
 	}
+
+	public int selectMaxEinsatzId() throws SQLException
+	{
+		String sql = "SELECT MAX(EinsatzID) FROM Einsatz";
+
+		try (Connection connection = getConnection();
+			 Statement statement = connection.createStatement())
+		{
+			ResultSet resultSet = statement.executeQuery(sql);
+			if (resultSet.next())
+				return resultSet.getInt(1);
+
+			return 0;
+		}
+	}
 }

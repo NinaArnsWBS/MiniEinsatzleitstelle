@@ -1,20 +1,59 @@
 package controller;
 
 import model.*;
+import view.EinsatzAnlegenDialog;
+import view.LeitstelleView;
 
+import javax.swing.*;
 import java.sql.SQLException;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.Map;
 
 public class LeitstelleController implements EinsatzListener
 {
 	private final LeitstelleService service;
 
-	// TODO: Referenz zur View hinzufügen
+	private LeitstelleView leitstelleView;
 
 	public LeitstelleController(LeitstelleService service)
 	{
 		this.service = service;
+	}
+
+	public void erstelleUi()
+	{
+		leitstelleView = new LeitstelleView();
+
+		JFrame frame = new JFrame();
+		frame.setContentPane(leitstelleView.getPanel());
+		frame.setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
+		frame.setTitle("Mini-Einsatzleitstelle");
+		frame.setLocationRelativeTo(null);
+		frame.pack();
+		frame.setVisible(true);
+
+		leitstelleView.getEinsatzAnlegenButton()
+		.addActionListener(e -> onEinsatzAnlegenClick());
+		// TODO fahrzeugZuweisenButton abonnieren
+
+		ladeDatenInUi();
+	}
+
+	private void ladeDatenInUi()
+	{
+		try
+		{
+			Map<Integer, Fahrzeug> fahrzeuge = ladeFahrzeuge();
+			Map<Integer, Einsatz> einsätze = ladeEinsätze();
+			ladeFahrzeugzuweisungen(einsätze, fahrzeuge);
+
+			leitstelleView.setEinsätze(new ArrayList<>(einsätze.values()));
+		}
+		catch (SQLException e)
+		{
+			// TODO Methode in View zur Anzeige von Fehlermeldungen
+		}
 	}
 
 	@Override
@@ -49,22 +88,33 @@ public class LeitstelleController implements EinsatzListener
 
 	public void onEinsatzAnlegenClick()
 	{
-		// Dialogfenster erstellen und öffnen
-		// Speichern-Button abonnieren
-	}
+		EinsatzAnlegenDialog dialog = new EinsatzAnlegenDialog();
+		dialog.setLocationRelativeTo(leitstelleView.getPanel());
+		dialog.pack();
+		dialog.setVisible(true);
 
-	public void onEinsatzAnlegenSpeichernClick()
-	{
-		// neue ID erzeugen
-		// Stichwort abfragen
-		// Einsatzort abfragen
-		//Einsatz einsatz = einsatzAnlegen(...);
-		// Einsatz der Tabelle hinzufügen
+		if (dialog.isGespeichert())
+		{
+			try
+			{
+				int einsatzId = service.selectMaxEinsatzId() + 1;
+				String stichwort = dialog.getStichwort();
+				String einsatzort = dialog.getEinsatzort();
+				Einsatz e = einsatzAnlegen(einsatzId, stichwort, einsatzort);
+				leitstelleView.addEinsatz(e);
+			}
+			catch (SQLException e)
+			{
+				// TODO Methode in View zur Anzeige von Fehlermeldungen
+			}
+		}
+
 	}
 
 	public Einsatz einsatzAnlegen(int id, String stichwort, String einsatzort) throws SQLException
 	{
-		Einsatz einsatz = new Einsatz(id, stichwort, einsatzort, EinsatzStatus.OFFEN, LocalDateTime.now());
+		Einsatz einsatz = new Einsatz(id, stichwort, einsatzort,
+									  EinsatzStatus.OFFEN, LocalDateTime.now());
 
 		service.insertEinsatz(einsatz);
 
@@ -73,6 +123,7 @@ public class LeitstelleController implements EinsatzListener
 
 	public void onFahrzeugZuweisenClick()
 	{
+		// TODO
 		// Fahrzeug aus Tabelle abfragen
 		// Einsatz aus Tabelle abfragen
 		//fahrzeugZuweisen(...);
@@ -89,15 +140,14 @@ public class LeitstelleController implements EinsatzListener
 
 		einsatz.addFahrzeug(fahrzeug);
 		fahrzeug.setStatus(FahrzeugStatus.IM_EINSATZ);
-		service.insertFahrzeugzuweisung(einsatz, fahrzeug);
-
 		service.updateFahrzeug(fahrzeug);
+		service.insertFahrzeugzuweisung(einsatz, fahrzeug);
 
 		if (einsatz.getStatus() == EinsatzStatus.OFFEN)
 		{
 			einsatz.setStatus(EinsatzStatus.LÄUFT);
 			service.updateEinsatz(einsatz);
-			// Simulation starten
+			// TODO Simulation starten
 		}
 	}
 }

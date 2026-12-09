@@ -15,11 +15,21 @@ public class MiniEinsatzleitstelle
 		LeitstelleService service = new LeitstelleService();
 		LeitstelleController controller = new LeitstelleController(service);
 
+		controller.erstelleUi();
+
+
+
+	}
+
+	private void controllerTest(LeitstelleController controller)
+	{
 		try
 		{
 			Map<Integer, Einsatz> einsätze = controller.ladeEinsätze();
 			Map<Integer, Fahrzeug> fahrzeuge = controller.ladeFahrzeuge();
 			controller.ladeFahrzeugzuweisungen(einsätze, fahrzeuge);
+			einsätze.values().forEach(System.out::println);
+			System.out.println();
 
 			// Einsatz manuell anlegen und ausgeben
 			int nextId = einsätze.keySet().stream().max(Integer::compareTo).orElse(0) + 1;
@@ -44,6 +54,5 @@ public class MiniEinsatzleitstelle
 		{
 			e.printStackTrace();
 		}
-
 	}
 }
