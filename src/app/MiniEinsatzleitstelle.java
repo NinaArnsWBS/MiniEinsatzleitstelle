@@ -50,7 +50,7 @@ public class MiniEinsatzleitstelle
 			System.out.println(f);
 
 		}
-		catch (SQLException e)
+		catch (SQLException | IllegalArgumentException e)
 		{
 			e.printStackTrace();
 		}

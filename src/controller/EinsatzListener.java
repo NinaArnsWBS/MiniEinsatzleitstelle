@@ -6,6 +6,6 @@ import java.sql.SQLException;
 
 public interface EinsatzListener
 {
-	public abstract void einsatzBeenden(Einsatz einsatz) throws SQLException;
+	public abstract void einsatzBeenden(Einsatz einsatz);
 
 }

@@ -29,13 +29,15 @@ public class LeitstelleController implements EinsatzListener
 		frame.setContentPane(leitstelleView.getPanel());
 		frame.setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
 		frame.setTitle("Mini-Einsatzleitstelle");
-		frame.setLocationRelativeTo(null);
 		frame.pack();
 		frame.setVisible(true);
+		frame.setLocationRelativeTo(null);
 
 		leitstelleView.getEinsatzAnlegenButton()
 		.addActionListener(e -> onEinsatzAnlegenClick());
-		// TODO fahrzeugZuweisenButton abonnieren
+
+		leitstelleView.getFahrzeugZuweisenButton()
+		.addActionListener(e -> onFahrzeugZuweisenClick());
 
 		ladeDatenInUi();
 	}
@@ -49,15 +51,35 @@ public class LeitstelleController implements EinsatzListener
 			ladeFahrzeugzuweisungen(einsätze, fahrzeuge);
 
 			leitstelleView.setEinsätze(new ArrayList<>(einsätze.values()));
+			leitstelleView.setFahrzeuge(new ArrayList<>(fahrzeuge.values()));
 		}
 		catch (SQLException e)
 		{
-			// TODO Methode in View zur Anzeige von Fehlermeldungen
+			System.err.println(e.getMessage());
+			if (leitstelleView != null)
+				leitstelleView.fehlerAnzeigen(e.getMessage());
 		}
 	}
 
 	@Override
-	public void einsatzBeenden(Einsatz einsatz) throws SQLException
+	public void einsatzBeenden(Einsatz einsatz)
+	{
+		try
+		{
+			beendeEinsatz(einsatz);
+
+			if (leitstelleView != null)
+				leitstelleView.updateTables();
+		}
+		catch (SQLException e)
+		{
+			System.err.println(e.getMessage());
+			if (leitstelleView != null)
+				leitstelleView.fehlerAnzeigen(e.getMessage());
+		}
+	}
+
+	public void beendeEinsatz(Einsatz einsatz) throws SQLException
 	{
 		einsatz.setStatus(EinsatzStatus.ABGESCHLOSSEN);
 		einsatz.setEndzeit(LocalDateTime.now());
@@ -84,6 +106,12 @@ public class LeitstelleController implements EinsatzListener
 										Map<Integer, Fahrzeug> fahrzeuge) throws SQLException
 	{
 		service.selectFahrzeugzuweisungen(einsätze, fahrzeuge);
+
+		for (Einsatz e : einsätze.values())
+		{
+			if (e.getStatus() == EinsatzStatus.LÄUFT)
+				new Einsatzsimulation(e, this);
+		}
 	}
 
 	public void onEinsatzAnlegenClick()
@@ -105,7 +133,9 @@ public class LeitstelleController implements EinsatzListener
 			}
 			catch (SQLException e)
 			{
-				// TODO Methode in View zur Anzeige von Fehlermeldungen
+				System.err.println(e.getMessage());
+				if (leitstelleView != null)
+					leitstelleView.fehlerAnzeigen(e.getMessage());
 			}
 		}
 
@@ -123,10 +153,23 @@ public class LeitstelleController implements EinsatzListener
 
 	public void onFahrzeugZuweisenClick()
 	{
-		// TODO
-		// Fahrzeug aus Tabelle abfragen
-		// Einsatz aus Tabelle abfragen
-		//fahrzeugZuweisen(...);
+		Einsatz einsatz = leitstelleView.getSelectedEinsatz();
+		Fahrzeug fahrzeug = leitstelleView.getSelectedFahrzeug();
+
+		if (einsatz != null && fahrzeug != null)
+		{
+			try
+			{
+				fahrzeugZuweisen(einsatz, fahrzeug);
+				leitstelleView.updateTables();
+			}
+			catch (SQLException | IllegalArgumentException e)
+			{
+				System.err.println(e.getMessage());
+				if (leitstelleView != null)
+					leitstelleView.fehlerAnzeigen(e.getMessage());
+			}
+		}
 	}
 
 	public void fahrzeugZuweisen(Einsatz einsatz, Fahrzeug fahrzeug)
@@ -147,7 +190,7 @@ public class LeitstelleController implements EinsatzListener
 		{
 			einsatz.setStatus(EinsatzStatus.LÄUFT);
 			service.updateEinsatz(einsatz);
-			// TODO Simulation starten
+			new Einsatzsimulation(einsatz, this);
 		}
 	}
 }
