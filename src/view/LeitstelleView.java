@@ -6,6 +6,7 @@ import model.Fahrzeug;
 import model.FahrzeugTableModel;
 
 import javax.swing.*;
+import javax.swing.table.TableColumn;
 import java.util.List;
 
 /**
@@ -145,5 +146,20 @@ public class LeitstelleView
 	public void fehlerAnzeigen(String nachricht)
 	{
 		JOptionPane.showMessageDialog(panel, nachricht, "Fehler", JOptionPane.ERROR_MESSAGE);
+	}
+
+	public String getEinsätzeCsv()
+	{
+		return null;
+	}
+
+	public void addEinsatzHistorie(String text)
+	{
+		einsatzHistorieTextArea.append(text);
+	}
+
+	public void addFahrzeugHistorie(String text)
+	{
+		fahrzeugHistorieTextArea.append(text);
 	}
 }

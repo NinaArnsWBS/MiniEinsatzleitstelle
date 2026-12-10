@@ -7,6 +7,10 @@ import model.Einsatz;
  */
 public interface EinsatzListener
 {
+	/**
+	 * Wird vom Event-Publisher aufgerufen, wenn ein Einsatz beendet ist.
+	 * @param einsatz Der beendete Einsatz.
+	 */
 	public abstract void onEinsatzBeendet(Einsatz einsatz);
 
 }

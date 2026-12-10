@@ -7,6 +7,7 @@ import view.LeitstelleView;
 import javax.swing.*;
 import java.sql.SQLException;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Map;
 
@@ -90,7 +91,18 @@ public class LeitstelleController implements EinsatzListener
 			einsatzBeenden(einsatz);
 
 			if (leitstelleView != null)
+			{
 				leitstelleView.updateTables();
+
+				String text = String.format("Einsatz %s beendet um %s. Status: %s\n", einsatz.getEinsatzId(), einsatz.getEndzeit().format(DateTimeFormatter.ofPattern("hh:mm:ss")), einsatz.getStatus());
+				leitstelleView.addEinsatzHistorie(text);
+
+				for (Fahrzeug f : einsatz.getFahrzeuge())
+				{
+					text = String.format("Fahrzeug %s freigegeben. Status: %s\n", f.getFahrzeugId(), f.getStatus());
+					leitstelleView.addFahrzeugHistorie(text);
+				}
+			}
 		}
 		catch (SQLException e)
 		{
@@ -181,6 +193,10 @@ public class LeitstelleController implements EinsatzListener
 				Einsatz e = einsatzAnlegen(einsatzId, stichwort, einsatzort);
 				// und der View hinzufügen
 				leitstelleView.addEinsatz(e);
+
+				String text = String.format("Einsatz %s erzeugt. Startzeit: %s, Status:%s\n", e.getEinsatzId(), e.getStartzeit().format(DateTimeFormatter.ofPattern("hh:mm:ss")), e.getStatus());
+				leitstelleView.addEinsatzHistorie(text);
+
 			}
 			catch (SQLException e)
 			{
@@ -225,6 +241,12 @@ public class LeitstelleController implements EinsatzListener
 			{
 				fahrzeugZuweisen(einsatz, fahrzeug);
 				leitstelleView.updateTables();
+
+				String text = String.format("Fahrzeug %s dem Einsatz %s zugewiesen. Status: %s\n", fahrzeug.getFahrzeugId(), einsatz.getEinsatzId(), einsatz.getStatus());
+				leitstelleView.addEinsatzHistorie(text);
+
+				text = String.format("Fahrzeug %s dem Einsatz %s zugewiesen. Status: %s\n", fahrzeug.getFahrzeugId(), einsatz.getEinsatzId(), fahrzeug.getStatus());
+				leitstelleView.addFahrzeugHistorie(text);
 			}
 			catch (SQLException | IllegalArgumentException e)
 			{
