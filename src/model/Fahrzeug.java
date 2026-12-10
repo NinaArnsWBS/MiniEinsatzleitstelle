@@ -1,5 +1,8 @@
 package model;
 
+/**
+ * Model-Klasse für die Fahrzeuge.
+ */
 public class Fahrzeug
 {
 	private final int fahrzeugId;

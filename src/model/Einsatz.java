@@ -4,6 +4,9 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Model-Klasse für die Einsätze.
+ */
 public class Einsatz
 {
 	private final int einsatzId;

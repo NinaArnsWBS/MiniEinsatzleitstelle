@@ -2,10 +2,11 @@ package controller;
 
 import model.Einsatz;
 
-import java.sql.SQLException;
-
+/**
+ * Listener-Interface zum Abonnieren des EinsatzBeendet-Events
+ */
 public interface EinsatzListener
 {
-	public abstract void einsatzBeenden(Einsatz einsatz);
+	public abstract void onEinsatzBeendet(Einsatz einsatz);
 
 }

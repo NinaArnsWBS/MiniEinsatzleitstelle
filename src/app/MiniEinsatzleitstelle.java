@@ -17,8 +17,6 @@ public class MiniEinsatzleitstelle
 
 		controller.erstelleUi();
 
-
-
 	}
 
 	private void controllerTest(LeitstelleController controller)
@@ -45,7 +43,7 @@ public class MiniEinsatzleitstelle
 			System.out.println(f);
 
 			// Einsatz manuell beenden, ausgeben und Status prüfen
-			controller.einsatzBeenden(e);
+			controller.onEinsatzBeendet(e);
 			System.out.println(e);
 			System.out.println(f);
 

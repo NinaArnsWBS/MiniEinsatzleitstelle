@@ -3,6 +3,9 @@ package view;
 import javax.swing.*;
 import java.awt.event.*;
 
+/**
+ * Dialogfenster zur Eingabe von Stichwort und Einsatzort für neue Einsätze.
+ */
 public class EinsatzAnlegenDialog extends JDialog
 {
 	private JPanel contentPane;
@@ -13,6 +16,9 @@ public class EinsatzAnlegenDialog extends JDialog
 
 	private boolean gespeichert = false;
 
+	/**
+	 * Nimmt Einstellungen für das neue Dialogfenster vor.
+	 */
 	public EinsatzAnlegenDialog()
 	{
 		setTitle("Einsatz anlegen");
@@ -20,6 +26,7 @@ public class EinsatzAnlegenDialog extends JDialog
 		setModalityType(ModalityType.APPLICATION_MODAL);
 		getRootPane().setDefaultButton(speichernButton);
 
+		// Wenn im Dialog auf Speichern geklickt wird, wird gespeichert auf true gesetzt. Dadurch kann der Controller herausfinden, ob gespeichert wurde oder nicht. Nur wenn gespeichert wurde, wird auch ein neuer Einsatz erstellt.
 		speichernButton.addActionListener(e -> {
 			gespeichert = true;
 			dispose();

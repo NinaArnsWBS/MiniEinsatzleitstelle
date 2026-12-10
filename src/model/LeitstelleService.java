@@ -7,6 +7,9 @@ import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * DAO/Service-Klasse zur Interaktion mit der Datenbank. Daten können aus der Datenbank abgefragt werden, Daten können aktualisiert werden und neue Daten können in der Datenbank gespeichert werden.
+ */
 public class LeitstelleService
 {
 	private final MysqlDataSource dataSource = new MysqlDataSource();
@@ -24,6 +27,12 @@ public class LeitstelleService
         return dataSource.getConnection();
     }
 
+	/**
+	 * Selektiert alle Fahrzeuge aus der Datenbank und gibt sie als Map zurück.
+	 * Key ist die FahrzeugID, Value ist das {@link Fahrzeug}-Objekt.
+	 * @return Die Fahrzeuge aus der Datenbank in einer HashMap gespeichert.
+	 * @throws SQLException
+	 */
 	public Map<Integer, Fahrzeug> selectFahrzeuge() throws SQLException
 	{
 		Map<Integer, Fahrzeug> fahrzeuge = new HashMap<>();
@@ -50,6 +59,12 @@ public class LeitstelleService
 		return fahrzeuge;
 	}
 
+	/**
+	 * Selektiert alle Einsätze aus der Datenbank und gibt sie als Map zurück.
+	 * Key ist die EinsatzID, Value ist das {@link Einsatz}-Objekt.
+	 * @return Die Einsätze aus der Datenbank in einer HashMap gespeichert.
+	 * @throws SQLException
+	 */
 	public Map<Integer, Einsatz> selectEinsätze() throws SQLException
 	{
 		Map<Integer, Einsatz> einsätze = new HashMap<>();
@@ -69,6 +84,7 @@ public class LeitstelleService
 				LocalDateTime endzeit = resultSet.getObject("Endzeit", LocalDateTime.class);
 
 				Einsatz e = new Einsatz(einsatzId, stichwort, einsatzort, status, startzeit);
+				// Der Konstruktor hat keinen Parameter für die Endzeit, darum muss sie nachträglich im Setter gesetzt werden.
 				e.setEndzeit(endzeit);
 
 				einsätze.put(einsatzId, e);
@@ -78,6 +94,12 @@ public class LeitstelleService
 		return einsätze;
 	}
 
+	/**
+	 * Selektiert alle Fahrzeugzuweisungen aus der Datenbank. In der Datenbank sind nur die IDs gespeichert. Über die Keys der Map werden die passenden Objekte ausgewählt. Die Fahrzeuge werden den Einsätzen zugewiesen.
+	 * @param einsätze Die bereits geladenen Einsätze.
+	 * @param fahrzeuge Die bereits geladenen Fahrzeuge.
+	 * @throws SQLException
+	 */
 	public void selectFahrzeugzuweisungen(Map<Integer, Einsatz> einsätze, Map<Integer, Fahrzeug> fahrzeuge)
 	throws SQLException
 	{
@@ -101,6 +123,11 @@ public class LeitstelleService
 		}
 	}
 
+	/**
+	 * Ein neuer Einsatz wird der Datenbank hinzugefügt.
+	 * @param einsatz Der Einsatz, der in die Datenbank eingefügt werden soll.
+	 * @throws SQLException
+	 */
 	public void insertEinsatz(Einsatz einsatz) throws SQLException
 	{
 		String sql = """
@@ -121,6 +148,11 @@ public class LeitstelleService
 		}
 	}
 
+	/**
+	 * Aktualisiert den Status eines Fahrzeuges in der Datenbank.
+	 * @param fahrzeug Das Fahrzeug, das aktualisiert werden soll.
+	 * @throws SQLException
+	 */
 	public void updateFahrzeug(Fahrzeug fahrzeug) throws SQLException
 	{
 		String sql = """
@@ -139,6 +171,11 @@ public class LeitstelleService
 		}
 	}
 
+	/**
+	 * Aktualisiert den Status und die Endzeit eines Einsatzes in der Datenbank.
+	 * @param einsatz Der Einsatz, das aktualisiert werden soll.
+	 * @throws SQLException
+	 */
 	public void updateEinsatz(Einsatz einsatz) throws SQLException
 	{
 		String sql = """
@@ -159,6 +196,12 @@ public class LeitstelleService
 		}
 	}
 
+	/**
+	 * Eine neue Fahrzeugzuweisung wird der Datenbank hinzugefügt.
+	 * @param einsatz Der Einsatz, dem das Fahrzeug zugewiesen wird.
+	 * @param fahrzeug Das Fahrzeug, das zugewiesen werden soll.
+	 * @throws SQLException
+	 */
 	public void insertFahrzeugzuweisung(Einsatz einsatz, Fahrzeug fahrzeug) throws SQLException
 	{
 		String sql = "INSERT INTO Fahrzeugzuweisung(EinsatzID, FahrzeugID) VALUES (?,?)";
@@ -173,6 +216,10 @@ public class LeitstelleService
 		}
 	}
 
+	/**
+	 * Selektiert den größten EinsatzID-Wert aus der Einsatz-Tabelle.
+	 * @throws SQLException
+	 */
 	public int selectMaxEinsatzId() throws SQLException
 	{
 		String sql = "SELECT MAX(EinsatzID) FROM Einsatz";
